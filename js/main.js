@@ -28,7 +28,11 @@ function boot(d) { kept = d?.v === 1 && d.stage === 'play' ? d : null;
 const snd = (names, onOne, first) => queue(names.map((n) => () => A.get(n)), onOne, first);
 let got = 0, total = 200, trouble = ''; const CODE = 12, far = () => ready ? 1 : Math.min(.99, got / total), one = () => { got++; waitTick(); };
 async function fetchHouse() {
-  try { H = await import('./house.js'); } catch (e) { console.warn('house', e.message); return fail('loadBad'); }
+  try { H = await import('./house.js'); } catch (e) {
+    console.warn('house', e.message);
+    // in the seconds after a new version goes up, one old file can arrive among new ones: open the page again, once
+    if (e instanceof SyntaxError && !going && performance.getEntriesByType('navigation')[0]?.type !== 'reload') { setTimeout(() => location.reload(), 2000); return; }
+    return fail('loadBad'); }
   got = CODE; total = CODE + H.PIECES + HOUSE.length; let sounds; try { const built = H.build($('view'), $('scare'), one, () => gone); sounds = snd(HOUSE, one); await built; } catch (e) { console.warn('house', e); return fail(E.r ? 'loadBad' : 'noGL'); }
   await sounds; if (gone) return; Q = H.Q; W = H.W; wire(); applyOpt(); H.resize(); H.watchLoss($('view')); ready = true; document.documentElement.dataset.house = 'ready'; waitTick(); snd([...LATE, ...PAGES(lang === 'te' ? 'en' : 'te')]);
 }
