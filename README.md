@@ -1,6 +1,6 @@
 # ఆఖరి గడప (Aakhari Gadapa, The Last Threshold)
 
-ఆడటానికి: **https://dm-mahesh.github.io/aakhari-gadapa/**
+ఆడటానికి: **https://gadapa.adbhutaha.in/**
 
 1949 నుంచి మూసి ఉన్న ఒక ఇల్లు. లోపల నిధి ఉంది, దానికి కాపలా కూడా ఉంది. తెలుగు, English లో ఆడే 3D భయానక ఆట. ఫోన్‌లోనూ, కంప్యూటర్‌లోనూ ఆడొచ్చు.
 

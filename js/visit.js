@@ -1,9 +1,9 @@
 // Who played and for how long, for the person who sent the link. The player is told this beside the name box, before anything is sent.
-// Only on the GitHub page. Nothing the player says about their health is ever sent from here.
+// Only on the game's own address. Nothing the player says about their health is ever sent from here.
 const URL_ = 'https://addreuuzafqxmrxardtv.supabase.co/rest/v1/rpc/gadapa_visit', KEY = 'sb_publishable_25_8tB8LFmdMLYFscsJFQg_83ksVg76'; // a public key: it can write one visit and read nothing
 const test = /[?&]count\b/.test(location.search);
-export const COUNTS = /(^|\.)github\.io$/.test(location.hostname) || (location.hostname === 'localhost' && test);
-const sends = COUNTS && (test || !/[?&#]dev/.test(location.href)), EVERY = 20;
+export const COUNTS = location.hostname === 'gadapa.adbhutaha.in' || (location.hostname === 'localhost' && test);
+const sends = COUNTS && (test || !/[?&#]dev/.test(location.href)), EVERY = 60; // seconds between messages: few, to stay light on the database
 export const tidy = (s) => [...s.replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]+/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, 40).join('').trim(), named = (s) => /[\p{L}\p{N}]/u.test(tidy(s));
 let me = null, sent = 0;
 const id = () => crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
