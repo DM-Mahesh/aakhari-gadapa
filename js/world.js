@@ -8,7 +8,7 @@ export const W = { rooms: {}, solids: [], hits: [], flames: [], doors: {}, ticke
 export const CODE = [3, 8, 6, 4];
 // no two letters on a wheel that look or sound alike: many people write వేని for వేణి
 export const WHEELS = [[], [], [], []];
-WHEELS[0] = ['మా', 'శ్రీ', 'జా', 'నీ', 'రా', 'దే', 'గౌ', 'కా']; WHEELS[1] = ['ర', 'త', 'మ', 'జ', 'ల', 'వ', 'న', 'ధ']; WHEELS[2] = ['రా', 'కో', 'వే', 'మ', 'శా', 'లీ', 'ద', 'పా']; WHEELS[3] = ['తి', 'రి', 'సి', 'కి', 'మి', 'వి', 'ణి', 'ది'];
+WHEELS[0] = ['మా', 'శ్రీ', 'జా', 'నీ', 'రా', 'దే', 'గౌ', 'కా']; WHEELS[1] = ['ర', 'త', 'మ', 'జ', 'ల', 'వ', 'న', 'ధ']; WHEELS[2] = ['రా', 'కో', 'వే', 'మ', 'శా', 'లీ', 'ద', 'పా']; WHEELS[3] = ['తి', 'రి', 'గి', 'కి', 'మి', 'వి', 'ణి', 'ది'];
 export const NAME = [3, 4, 2, 6], START = [0, 2, 4, 1];
 // moon phase per book on the shelf; 0 new, 4 full, light on the left from 5 to 7
 export const BOOKS = [2, 7, 4, 1, 0, 5, 3, 6];

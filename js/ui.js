@@ -7,8 +7,8 @@ export const ui = { open: null, onClose: null };
 let sayT, coachT;
 export function say(k, o = {}) { const e = $('say'); clearTimeout(sayT); e.textContent = t(k); e.classList.toggle('her', !!o.her); e.classList.add('on'); sayT = setTimeout(() => e.classList.remove('on'), (o.s ?? Math.max(3.2, 1.6 + e.textContent.length * .055)) * 1000); }
 export function coach(k, s = 7) { const e = $('coach'); clearTimeout(coachT); e.textContent = t(k); e.classList.add('on'); coachT = setTimeout(() => e.classList.remove('on'), s * 1000); }
-// the letters she has given so far, with the same dots the wheels carry; a missing one says where it is
-export function found(syl) { const e = $('found'); e.querySelector('b').textContent = t('foundH'); e.querySelector('ol').innerHTML = ['నీ', 'ల', 'వే', 'ణి'].map((s, i) => `<li${syl[i] ? ' class="on"' : ''}><i>${'•'.repeat(i + 1)}</i><span>${syl[i] ? s : '?'}</span><small>${syl[i] ? '' : t('found')[i]}</small></li>`).join(''); $('fAlt').textContent = t('wheelsAlt'); }
+// the letters she has given so far, with the same dots the wheels carry; a missing one is in the song, a few steps away
+export function found(syl) { const e = $('found'); e.querySelector('b').textContent = t('foundH'); e.querySelector('ol').innerHTML = ['నీ', 'ల', 'వే', 'ణి'].map((s, i) => `<li${syl[i] ? ' class="on"' : ''}><i>${'•'.repeat(i + 1)}</i><span>${syl[i] ? s : '?'}</span><small>${syl[i] ? '' : t('found')}</small></li>`).join(''); $('fAlt').textContent = t('wheelsAlt'); }
 export const uncoach = () => $('coach').classList.remove('on');
 export function gadapa(el, n, on) { el.innerHTML = Array.from({ length: n }, (_, i) => `<s${i < on ? ' class="on"' : ''}></s>`).join(''); el.style.setProperty('--k', n ? on / n : 1); }
 // the one thing to do now; it never leaves the corner
