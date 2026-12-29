@@ -1,11 +1,27 @@
 // Terms and privacy, in plain words: [Telugu, English]. Change VERSION whenever the meaning changes.
-export const VERSION = '2026-12-29';
+import { COUNTS } from './visit.js';
+export const VERSION = COUNTS ? '2026-12-29-name' : '2026-12-29';
 // where a player can write to the maker, for example an email address or a page. Empty: the text says to reply to whoever sent the link.
 export const CONTACT = '';
 const who = CONTACT ? [`ఇక్కడికి రాయండి: ${CONTACT}`, `Write to: ${CONTACT}`] : ['ఈ లింక్ మీకు పంపినవాళ్ళకే తిరిగి మెసేజ్ పెట్టండి.', 'Reply to the person who sent you this link.'];
 // whoever serves the page sees the visit; the text names the right one
-const host = /github\.io$/.test(location.hostname) ? ['<li>ఈ పేజీ GitHub Pages మీద ఉంది. ఏ వెబ్‌సైట్ తెరిచినా వెళ్ళినట్టే, మీ IP అడ్రస్, బ్రౌజర్ వివరాలు GitHub సర్వర్‌కి వెళ్తాయి. భద్రత కోసం GitHub IP అడ్రస్‌ని నమోదు చేసుకోవచ్చు. వాటికి GitHub ప్రైవసీ పాలసీ వర్తిస్తుంది.</li>', '<li>This page is hosted on GitHub Pages. As with any website, your IP address and browser details reach its servers, and GitHub may log IP addresses for security. The GitHub privacy policy applies to them.</li>']
+const host = COUNTS ? ['<li>ఈ పేజీ GitHub Pages మీద ఉంది. ఏ వెబ్‌సైట్ తెరిచినా వెళ్ళినట్టే, మీ IP అడ్రస్, బ్రౌజర్ వివరాలు GitHub సర్వర్‌కి వెళ్తాయి. భద్రత కోసం GitHub IP అడ్రస్‌ని నమోదు చేసుకోవచ్చు. వాటికి GitHub ప్రైవసీ పాలసీ వర్తిస్తుంది.</li>', '<li>This page is hosted on GitHub Pages. As with any website, your IP address and browser details reach its servers, and GitHub may log IP addresses for security. The GitHub privacy policy applies to them.</li>']
   : ['<li>ఈ పేజీ claude.ai మీద ఉంది. ఏ వెబ్‌సైట్ తెరిచినా వెళ్ళినట్టే, మీ IP అడ్రస్, బ్రౌజర్ వివరాలు వాళ్ళ సర్వర్‌కి వెళ్తాయి. వాటికి claude.ai ప్రైవసీ పాలసీ వర్తిస్తుంది.</li>', '<li>This page is hosted on claude.ai. As with any website, your IP address and browser details reach its servers. The claude.ai privacy policy applies to them.</li>'];
+const P = COUNTS ? {
+  one: ['ఈ ఆట మీ పేరు (లేదా ముద్దుపేరు) అడుగుతుంది. మీరు ఎప్పుడు, ఎంతసేపు ఆడారు, ఎక్కడి వరకు వెళ్ళారు అనేవి దాంతో పాటు ఈ ఆట తయారుచేసినవాళ్ళకి కనిపిస్తాయి. ఫోన్ నంబర్, ఈమెయిల్, లొకేషన్, కెమెరా, మైక్, కాంటాక్ట్స్ ఏవీ అడగదు, తీసుకోదు. అకౌంట్ లేదు, ప్రకటనలు లేవు.', 'This game asks for your name (or a nickname). Its maker can see it, with when you played, for how long and how far you got. It does not ask for or take your phone number, email, location, camera, microphone or contacts. There is no account and there are no advertisements.'],
+  take: [`<h3>మేము తీసుకునేవి</h3><ul><li>మీరు రాసిన పేరు. అసలు పేరే రాయాలని లేదు.</li><li>ఆడిన రోజు, సమయం, ఎంతసేపు ఆడారు</li><li>ఇంట్లోకి వెళ్ళారా, ఐదు గడపల్లో ఎన్ని దాటారు, ఆట ఎలా ముగిసింది (ముగింపు చూశారు, పారిపోయారు లేదా బయటికి వచ్చేశారు)</li><li>భాష, ఫోనా కంప్యూటరా</li></ul><p>మీరు "ఒప్పుకుంటున్నా" నొక్కిన తర్వాతే ఇవి వెళ్తాయి. ఆట జనానికి నచ్చిందో లేదో, ఎక్కడ ఆగిపోతున్నారో చూడడానికి మాత్రమే వాడతాం. అమ్మం, ప్రకటనలకి వాడం. ఇవి Supabase అనే సంస్థ సర్వర్‌లో, భారతదేశంలో (ముంబై) ఉంటాయి.</p>`, `<h3>What we collect</h3><ul><li>The name you write. It need not be your real one.</li><li>The day and time you played, and for how long</li><li>Whether you went into the house, how many of the five thresholds you crossed, and how the game ended (you saw an ending, ran away or left)</li><li>Your language, and whether you were on a phone or a computer</li></ul><p>These are sent only after you press "I accept". We use them only to see whether people like the game and where they stop. We do not sell them or use them for advertising. They are kept on a server run by the company Supabase in India (Mumbai).</p>`],
+  stay: ['సేవ్ అయిన ఆట, మీ సెట్టింగ్స్, భాష, మళ్ళీ రాయక్కర్లేకుండా మీ పేరు, నిబంధనలకి ఒప్పుకున్న తేదీ. ఇవి మీ బ్రౌజర్‌లో ఉంటాయి.', 'Your saved game, your settings, your language, your name so that you need not write it again, and the date you accepted the Terms. These are kept in your browser.'],
+  out: ['<li>పైన చెప్పిన వివరాలు Supabase సర్వర్‌కి వెళ్తాయి. అది కూడా మీ IP అడ్రస్, బ్రౌజర్ వివరాలు నమోదు చేసుకోవచ్చు. వాటికి Supabase ప్రైవసీ పాలసీ వర్తిస్తుంది.</li>', '<li>The details listed above go to the Supabase server, which may also log your IP address and browser details. The Supabase privacy policy applies to those.</li>'],
+  kids: ['ఈ ఆట 18 ఏళ్ళు నిండినవాళ్ళకే. పిల్లల వివరాలు కావాలని తీసుకోము. ఎవరైనా పిల్లలు పేరు రాశారని తెలిస్తే మాకు చెప్పండి, తొలగిస్తాం.', 'This game is only for people of 18 and over. We do not knowingly collect anything about children. If you learn that a child has written a name here, tell us and we will delete it.'],
+  right: ['మీ గురించి ఏముందో చూపించమని, సరిచేయమని, తొలగించమని ఎప్పుడైనా అడగొచ్చు. ఆడినప్పుడు రాసిన పేరు చెప్తే చాలు. ఈ పాలసీ మారితే ఈ పేజీలోనే తేదీతో పెడతాం.', 'You can ask at any time to see, correct or delete what we hold about you. Just tell us the name you wrote when you played. If this policy changes, the new one will appear here with its date.'],
+} : {
+  one: ['ఈ ఆట మీ పేరు, ఫోన్ నంబర్, ఈమెయిల్, లొకేషన్, కెమెరా, మైక్, కాంటాక్ట్స్ ఏవీ అడగదు, తీసుకోదు. అకౌంట్ లేదు, ప్రకటనలు లేవు, మిమ్మల్ని ట్రాక్ చేసేది ఏదీ మేము పెట్టలేదు.', 'This game does not ask for or take your name, phone number, email, location, camera, microphone or contacts. There is no account, there are no advertisements, and we have put nothing in it that tracks you.'],
+  take: ['', ''],
+  stay: ['ఆట ఎక్కడి వరకు వచ్చింది, మీ సెట్టింగ్స్, భాష, నిబంధనలకి ఒప్పుకున్న తేదీ. ఇవి మీ బ్రౌజర్‌లోనే ఉంటాయి, మా దగ్గరికి రావు.', 'How far you have come in the game, your settings, your language, and the date you accepted the Terms. These stay in your browser and never reach us.'],
+  out: ['', ''],
+  kids: ['ఈ ఆట 18 ఏళ్ళు నిండినవాళ్ళకే. పిల్లల వివరాలు ఏవీ తీసుకోము.', 'This game is only for people of 18 and over. We collect nothing about children.'],
+  right: ['మీ వివరాలు మా దగ్గర ఏవీ ఉండవు, కాబట్టి మా వైపు చూపించడానికి, మార్చడానికి, తొలగించడానికి ఏమీ లేదు. ఈ పాలసీ మారితే ఈ పేజీలోనే తేదీతో పెడతాం.', 'We hold no information about you, so there is nothing on our side to show, correct or delete. If this policy changes, the new one will appear here with its date.'],
+};
 export const LEGAL = {
   terms: [['నిబంధనలు', `<p class="v">29 డిసెంబర్ 2026 నుంచి</p>
 <h3>1. ఇది ఏమిటి</h3><p>"ఆఖరి గడప" ఉచితంగా ఆడే భయానక ఆట. కథ, మనుషులు, ఇల్లు, నిధి అన్నీ కల్పితం. ఇందులో నిజమైన డబ్బు, బహుమతి, పందెం లేవు. ఎవరినీ, ఏ మతాన్నీ, ఏ ఊరినీ కించపరచడం కానీ, మూఢనమ్మకాలని ప్రోత్సహించడం కానీ దీని ఉద్దేశం కాదు.</p>
@@ -32,19 +48,19 @@ export const LEGAL = {
 <h3>10. Changes and law</h3><p>These terms may change, which is why we ask every time you go in. The laws of India apply.</p>
 <h3>11. Contact</h3><p>For a complaint, a question or a request to remove something: ${who[1]}</p>`]],
   privacy: [['ప్రైవసీ పాలసీ', `<p class="v">29 డిసెంబర్ 2026 నుంచి</p>
-<h3>ఒక్క మాటలో</h3><p>ఈ ఆట మీ పేరు, ఫోన్ నంబర్, ఈమెయిల్, లొకేషన్, కెమెరా, మైక్, కాంటాక్ట్స్ ఏవీ అడగదు, తీసుకోదు. అకౌంట్ లేదు, ప్రకటనలు లేవు, మిమ్మల్ని ట్రాక్ చేసేది ఏదీ మేము పెట్టలేదు.</p>
-<h3>మీ ఫోన్‌లోనే ఉండేవి</h3><p>ఆట ఎక్కడి వరకు వచ్చింది, మీ సెట్టింగ్స్, భాష, నిబంధనలకి ఒప్పుకున్న తేదీ. ఇవి మీ బ్రౌజర్‌లోనే ఉంటాయి, మా దగ్గరికి రావు. సేవ్ చెరపాలంటే సెట్టింగ్స్‌లో "మొదటి నుంచి ఆడు" నొక్కండి. అన్నీ చెరపాలంటే బ్రౌజర్ సెట్టింగ్స్‌లో ఈ సైట్ డేటా తొలగించండి.</p>
+<h3>ఒక్క మాటలో</h3><p>${P.one[0]}</p>${P.take[0]}
+<h3>మీ ఫోన్‌లోనే ఉండేవి</h3><p>${P.stay[0]} సేవ్ చెరపాలంటే సెట్టింగ్స్‌లో "మొదటి నుంచి ఆడు" నొక్కండి. అన్నీ చెరపాలంటే బ్రౌజర్ సెట్టింగ్స్‌లో ఈ సైట్ డేటా తొలగించండి.</p>
 <h3>ఆరోగ్యం గురించి మీ జవాబులు</h3><p>లోపలికి వెళ్ళేముందు పెట్టే టిక్, ఆట మధ్యలో అడిగే మూడు ప్రశ్నలకి ఇచ్చే జవాబులు మిమ్మల్ని ముందుకు పంపాలా వద్దా అని చూడడానికి మాత్రమే. అవి ఎక్కడా సేవ్ అవ్వవు, ఎవరికీ వెళ్ళవు.</p>
-<h3>బయటికి వెళ్ళేవి</h3><ul>${host[0]}<li>తెలుగు అక్షరాలు Google Fonts నుంచి వస్తాయి. అందుకోసం మీ IP అడ్రస్, బ్రౌజర్ వివరాలు Google కి కనిపిస్తాయి. వాటికి Google ప్రైవసీ పాలసీ వర్తిస్తుంది.</li><li>"స్నేహితుడికి పంపు" మీరు నొక్కితేనే పనిచేస్తుంది. లింక్, ఒక వాక్యం మాత్రమే వెళ్తాయి. ఎవరికి పంపారో మాకు తెలియదు.</li></ul>
-<h3>పిల్లలు</h3><p>ఈ ఆట 18 ఏళ్ళు నిండినవాళ్ళకే. పిల్లల వివరాలు ఏవీ తీసుకోము.</p>
-<h3>మీ హక్కులు</h3><p>మీ వివరాలు మా దగ్గర ఏవీ ఉండవు, కాబట్టి మా వైపు చూపించడానికి, మార్చడానికి, తొలగించడానికి ఏమీ లేదు. ఈ పాలసీ మారితే ఈ పేజీలోనే తేదీతో పెడతాం.</p>
+<h3>బయటికి వెళ్ళేవి</h3><ul>${P.out[0]}${host[0]}<li>తెలుగు అక్షరాలు Google Fonts నుంచి వస్తాయి. అందుకోసం మీ IP అడ్రస్, బ్రౌజర్ వివరాలు Google కి కనిపిస్తాయి. వాటికి Google ప్రైవసీ పాలసీ వర్తిస్తుంది.</li><li>"స్నేహితుడికి పంపు" మీరు నొక్కితేనే పనిచేస్తుంది. లింక్, ఒక వాక్యం మాత్రమే వెళ్తాయి. ఎవరికి పంపారో మాకు తెలియదు.</li></ul>
+<h3>పిల్లలు</h3><p>${P.kids[0]}</p>
+<h3>మీ హక్కులు</h3><p>${P.right[0]}</p>
 <h3>సంప్రదించడానికి</h3><p>${who[0]}</p>`],
   ['Privacy Policy', `<p class="v">In force from 29 December 2026</p>
-<h3>In one line</h3><p>This game does not ask for or take your name, phone number, email, location, camera, microphone or contacts. There is no account, there are no advertisements, and we have put nothing in it that tracks you.</p>
-<h3>What stays on your device</h3><p>How far you have come in the game, your settings, your language, and the date you accepted the Terms. These stay in your browser and never reach us. To erase your saved game, press "Start over" in Settings. To erase everything, clear this site's data in your browser.</p>
+<h3>In one line</h3><p>${P.one[1]}</p>${P.take[1]}
+<h3>What stays on your device</h3><p>${P.stay[1]} To erase your saved game, press "Start over" in Settings. To erase everything, clear this site's data in your browser.</p>
 <h3>What you tell us about your health</h3><p>The box you tick before going in, and your answers to the three questions in the middle of the game, only decide whether you can go on. They are not saved anywhere or sent to anyone.</p>
-<h3>What does leave your device</h3><ul>${host[1]}<li>The Telugu typefaces come from Google Fonts, so Google sees your IP address and browser details. Google's privacy policy applies to them.</li><li>"Send to a friend" works only when you press it. It passes on the link and one sentence. We do not know whom you send it to.</li></ul>
-<h3>Children</h3><p>This game is only for people of 18 and over. We collect nothing about children.</p>
-<h3>Your rights</h3><p>We hold no information about you, so there is nothing on our side to show, correct or delete. If this policy changes, the new one will appear here with its date.</p>
+<h3>What does leave your device</h3><ul>${P.out[1]}${host[1]}<li>The Telugu typefaces come from Google Fonts, so Google sees your IP address and browser details. Google's privacy policy applies to them.</li><li>"Send to a friend" works only when you press it. It passes on the link and one sentence. We do not know whom you send it to.</li></ul>
+<h3>Children</h3><p>${P.kids[1]}</p>
+<h3>Your rights</h3><p>${P.right[1]}</p>
 <h3>Contact</h3><p>${who[1]}</p>`]],
 };
