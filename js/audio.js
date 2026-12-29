@@ -23,9 +23,8 @@ class Sound {
     return b;
   }
   setRoom(kind) { if (!this.ctx || this.room === kind) return; this.room = kind; const w = { out: .06, hall: .42, lib: .14, pooja: .3, bed: .16, cellar: .6 }[kind] ?? .2; this.send.gain.setTargetAtTime(w, this.ctx.currentTime, .4); }
-  async load(names, base, onOne) {
-    await Promise.all(names.map(async (n) => { try { const r = await fetch(base + n + '.mp3'); const a = await r.arrayBuffer(); if (this.ctx) await this.decode(n, a); else this.wait[n] = a; } catch (e) { console.warn('sound', n, e.message); } onOne?.(); }));
-  }
+  // fetches one sound, once
+  get(n) { return (this.asked ??= {})[n] ??= (async () => { const r = await fetch(`assets/sfx/${n}.mp3`); if (!r.ok) throw new Error(n + ' ' + r.status); const a = await r.arrayBuffer(); if (this.ctx) await this.decode(n, a); else this.wait[n] = a; })().catch((e) => { delete this.asked[n]; throw e; }); }
   async decode(n, a) {
     delete this.wait[n];
     try { let b = await this.ctx.decodeAudioData(a); if (/^[lm]_/.test(n)) b = this.seamless(b, n[0] === 'm' ? 3 : 1.2); this.buf[n] = b; if (this.want?.[n]) this.loop(n, ...this.want[n]); } catch (e) { console.warn('decode', n, e.message); }
@@ -77,4 +76,8 @@ class Sound {
   sleep(on) { if (this.ctx) on ? this.ctx.suspend() : this.ctx.resume(); }
 }
 export const A = new Sound();
-export const SFX = 'scream scream2 reveal knock knock2 bigdoor slam creak1 creak2 creak3 doorshut thunder thunder2 thunderfar ghoststeps cry whispers laugh scratch match blowout torch drawer paper page chime unlock bookcase bookpull bell wheel collapse growl anklet gate chain glass cloth keys latch sw1 sw2 sw3 sw4 sw5 ss1 ss2 ss3 ss4 ss5 drop1 drop2 drop3 tick l_rain l_house l_cellar l_rocking l_breath l_fire l_wind m_theme m_cellar m_release v_intro v_who v_behind v_wrong v_name v_dark v_free v_gold v_deal v_warn v_sure v_deal_en v_warn_en v_sure_en v_check v_check_en'.split(' ');
+// in the order they are needed: the voice of the first pages, the walk, the house, and what comes long after
+export const PAGES = (l) => ['v_deal', 'v_warn', 'v_sure'].map((n) => l === 'te' ? n : n + '_en');
+export const WALK = 'whispers gate l_rain l_wind ss1 ss2 ss3 ss4 ss5 thunderfar thunder reveal v_intro'.split(' ');
+export const HOUSE = 'scream scream2 knock knock2 bigdoor slam creak1 creak2 creak3 doorshut thunder2 ghoststeps cry laugh scratch match blowout torch drawer paper page chime unlock bookcase bookpull bell growl anklet chain glass cloth keys latch sw1 sw2 sw3 sw4 sw5 drop1 drop2 drop3 tick l_house l_rocking l_breath l_fire v_who v_behind v_wrong v_name v_dark'.split(' ');
+export const LATE = 'm_theme l_cellar collapse wheel v_check v_check_en m_cellar m_release v_free v_gold'.split(' ');

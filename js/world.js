@@ -68,10 +68,10 @@ export function moonIcon(c, x, y, r, phase, lit = '#e7cf8c', dark = '#0b0906') {
 export function sign(c, k, x, y, r) { c.beginPath(); const poly = (n, a0) => { for (let i = 0; i < n; i++) { const a = a0 + i * PI * 2 / n; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); };
   if (k === 'earth') c.rect(x - r * .8, y - r * .8, r * 1.6, r * 1.6); else if (k === 'fire') poly(3, -PI / 2); else if (k === 'air') poly(6, -PI / 2); else if (k === 'water') { c.arc(x, y - r * .25, r, 0, PI); c.quadraticCurveTo(x, y + r * .45, x + r, y - r * .25); } else { c.arc(x, y, r * .22, 0, PI * 2); c.fill(); return; } c.stroke(); }
 
-export function buildWorld() {
+export async function buildWorld(between) {
   const scene = W.scene = new THREE.Scene(); scene.background = new THREE.Color(0x020304); scene.fog = new THREE.FogExp2(0x030506, .05);
   for (const r of ['porch', 'hall', 'lib', 'pooja', 'bed', 'cellar']) { W.rooms[r] = new THREE.Group(); W.rooms[r].name = r; scene.add(W.rooms[r]); }
-  porch(); hall(); library(); pooja(); bedroom(); cellar();
+  for (const room of [porch, hall, library, pooja, bedroom, cellar]) { room(); await between(); }
   scene.traverse((o) => { if (o.isMesh || o.isSprite) o.frustumCulled = true; });
   scene.updateMatrixWorld(true); return W;
 }

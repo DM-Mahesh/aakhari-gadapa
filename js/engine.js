@@ -1,6 +1,6 @@
 // Renderer, lights, film look, and the camera that can be yanked.
 import { THREE, ctex } from './kit.js';
-export const E = { cam: new THREE.PerspectiveCamera(66, 1, .05, 60), exposure: 1, fear: 0, near: 4, calm: false, t: 0, small: matchMedia('(pointer:coarse)').matches };
+import { E } from './state.js'; export { E }; E.cam = new THREE.PerspectiveCamera(66, 1, .05, 60);
 const V = () => new THREE.Vector3();
 export function initEngine(canvas) {
   const r = E.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });

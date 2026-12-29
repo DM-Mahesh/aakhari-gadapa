@@ -2,23 +2,25 @@
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from '../lib/RoundedBoxGeometry.js';
+import { queue } from './state.js';
 export { THREE };
 export const TEX = {};
 const FLAT = { wall_hall: '#3f5f5c', wall_lib: '#3e4a37', wall_pooja: '#6e3524', wall_bed: '#5a4a45', brick: '#4a3a30', tiles: '#5d4a3c', boards: '#3a2a1e', flags: '#4c4c48', ceil: '#2b2019', teak: '#3b2415', rust: '#4a3023', brass: '#8a6a2c', cloth: '#a59c88', carpet: '#4a1f1a', paper: '#c0ab80', books: '#33241a', gold: '#b08a2e', mud: '#2b241d' };
 const TILE = new Set(['wall_hall', 'wall_lib', 'wall_pooja', 'wall_bed', 'brick', 'tiles', 'boards', 'flags', 'ceil', 'teak', 'rust', 'brass', 'cloth', 'mud', 'gold']);
 export const FILES = [...TILE].flatMap((n) => [n, n + '_n']).concat(['carpet', 'paper', 'books', 'cobweb', 'hands', 'p1', 'p2', 'p3', 'p4', 'door_main', 'door_front', 'door_in', 'almirah', 'shrine', 'doll', 'window', 'g_stand', 'g_back', 'g_reach', 'g_sit', 'g_half', 'g_free']);
-export async function loadTextures(aniso, small, onOne) {
-  await Promise.all(FILES.map(async (n) => {
-    const img = new Image(); img.decoding = 'async'; img.src = `assets/tex/${n}.webp`;
-    let ok = true; try { await img.decode(); } catch { ok = false; }
-    let t;
-    if (ok) t = new THREE.Texture(img);
-    else { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); if (n.endsWith('_n')) { x.fillStyle = '#8080ff'; x.fillRect(0, 0, 64, 64); } else { x.fillStyle = FLAT[n] || 'rgba(120,110,95,0)'; x.fillRect(0, 0, 64, 64); } t = new THREE.CanvasTexture(c); t.userData.missing = true; }
-    if (!n.endsWith('_n')) t.colorSpace = THREE.SRGBColorSpace;
-    if (TILE.has(n.replace(/_n$/, ''))) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.anisotropy = aniso; t.needsUpdate = true; TEX[n] = t; onOne?.();
-  }));
+// Where the browser can do it well, a picture is unpacked away from the page's own thread and is already the right way up; older iPhones and Firefoxes take the plain way.
+const UA = navigator.userAgent, ver = (r) => +(r.exec(UA)?.[1] ?? 0), FAST = typeof createImageBitmap === 'function' && !(/^((?!chrome|android|crios|fxios).)*safari/i.test(UA) && ver(/version\/(\d+)/i) < 17) && !(/iPhone|iPad/.test(UA) && ver(/OS (\d+)_/) < 17) && !(ver(/Firefox\/(\d+)/) && ver(/Firefox\/(\d+)/) < 98);
+const file = (n) => `assets/tex/${n}.webp`, picture = async (n) => { if (FAST) { const r = await fetch(file(n)); if (!r.ok) throw new Error(n + ' ' + r.status); return createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } const i = new Image(); i.decoding = 'async'; i.src = file(n); await i.decode(); return i; };
+export async function loadTextures(aniso, onOne) {
+  await queue(FILES.map((n) => async () => { const i = await picture(n), t = new THREE.Texture(i); if (FAST) t.flipY = false; t.userData.a = i.width / i.height; TEX[n] = t; }), onOne);
+  for (const n of FILES) {
+    let t = TEX[n]; if (!t) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); if (n.endsWith('_n')) { x.fillStyle = '#8080ff'; x.fillRect(0, 0, 64, 64); } else { x.fillStyle = FLAT[n] || 'rgba(120,110,95,0)'; x.fillRect(0, 0, 64, 64); } t = TEX[n] = new THREE.CanvasTexture(c); t.userData.missing = true; t.userData.a = 1; }
+    if (!n.endsWith('_n')) t.colorSpace = THREE.SRGBColorSpace; if (TILE.has(n.replace(/_n$/, ''))) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.needsUpdate = true;
+  }
 }
+// once the 3D screen holds them the unpacked copies are let go: on a phone they are 100 MB or more
+const dot = document.createElement('canvas'); dot.width = dot.height = 1;
+export const closePictures = () => { for (const t of Object.values(TEX)) if (t.source.data?.close) { t.source.data.close(); t.source.data = dot; } }, reopenPictures = () => queue(FILES.filter((n) => TEX[n].source.data === dot).map((n) => async () => { TEX[n].source.data = await picture(n); }), null, true);
 export const MAT = {};
 export function makeMaterials() {
   const m = (n, size, rough, o = {}) => { const { n: ns = 1, ...rest } = o; const x = new THREE.MeshStandardMaterial({ map: TEX[n], normalMap: TEX[n + '_n'], normalScale: new THREE.Vector2(ns, ns), roughness: rough, metalness: 0, vertexColors: true, ...rest }); x.userData.m = size; MAT[o.as || n] = x; delete x.as; return x; };

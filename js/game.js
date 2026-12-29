@@ -6,9 +6,10 @@ import { A } from './audio.js';
 import { G, M, face, busy, looking } from './ghost.js';
 import * as U from './ui.js';
 import { t, HINTS, DIG } from './text.js';
+import { P, KEY, saved, wipe } from './state.js'; export { P, saved, wipe };
 const { $ } = U, V3 = (x, y, z) => new THREE.Vector3(x, y, z), R = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], clamp = (x, a, b) => Math.max(a, Math.min(b, x)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const fresh = () => ({ v: 1, stage: 'new', x: 0, z: 7.7, yaw: 0, inv: {}, notes: [], hintsSeen: [], done: {}, syl: [0, 0, 0, 0], ev: {}, open: {}, time: 0, chk: 0, chkT: 0, scares: 0, hints: 0, hk: {} });
-export let S = fresh(); export const P = { x: 0, y: 0, z: 7.7, yaw: 0, pitch: 0, roll: 0, push: 0, path: null, step: 0, still: 0, keys: {}, room: 'porch', torch: 1, tk: 1, candle: 0, ck: 0, sens: 1, aim: { x: 0, y: 0 }, frozen: 0 };
+export let S = fresh(); 
 export let F = null; // close-up of a puzzle
 let time = 0, spike = 0, knocks = 0, angel = null, dead = false, ending = false;
 // ---- time: everything runs on tick(dt), so it can be replayed exactly
@@ -17,9 +18,8 @@ const ease = (k) => k * k * (3 - 2 * k), out = (k) => 1 - (1 - k) ** 3;
 export const dread = () => ['clock', 'books', 'heat', 'lamps', 'alm', 'dark', 'cellar'].reduce((n, k) => n + (S.done[k] ? 1 : 0), 0);
 export const crossed = () => ['clock', 'books', 'lamps', 'alm', 'wheels'].reduce((n, k) => n + (S.done[k] ? 1 : 0), 0);
 // ---- saving
-const KEY = 'aakhari-gadapa-1'; export const snapshot = () => ({ ...S, x: P.x, z: P.z, yaw: P.yaw, cand: P.candle });
+export const snapshot = () => ({ ...S, x: P.x, z: P.z, yaw: P.yaw, cand: P.candle });
 export const save = () => { if (S.stage !== 'play') return; try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch { /* private window: play on without saving */ } };
-export const saved = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s?.v === 1 && s.stage === 'play' ? s : null; } catch { return null; } }; export const wipe = () => { try { localStorage.removeItem(KEY); } catch { /* nothing kept */ } };
 const pos = (n) => ({ clock: V3(-4.2, 1.8, -3.5), main: V3(0, 1.4, 5.1) }[n]);
 const say = U.say, her = (k, s) => { A.play({ s_who: 'v_who', s_behind: 'v_behind', s_wrong: 'v_wrong', s_name: 'v_name', s_dark: 'v_dark' }[k], { vol: 1, pos: S.voiceAt || undefined }); say(k, { her: true, s }); };
 const scare = (n = .8) => { spike = Math.max(spike, n); S.scares++; P.still = 0; };

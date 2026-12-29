@@ -2,17 +2,18 @@
 import { t } from './text.js';
 import { $ } from './ui.js';
 import { A } from './audio.js';
-import { E } from './engine.js';
-const img = {}, spr = {}; let cv, cx, p = 0, to = 0, run = false, done, time = 0, shake = 0, seen = {}, bolt0 = -9, pushed = 0;
-const get = async (n, u) => { const i = new Image(); i.src = u; try { await i.decode(); img[n] = i; } catch { /* drawn without it */ } };
-export async function loadApproach(onOne) { cv = $('approach'); cx = cv.getContext('2d'); await Promise.all([['gate', 'assets/img/gate.webp'], ['door', 'assets/img/door.webp'], ['she', 'assets/tex/g_stand.webp'], ['reach', 'assets/tex/g_reach.webp']].map(([n, u]) => get(n, u).then(onOne)));
+import { E, queue } from './state.js';
+const img = {}, spr = {}; let cv, cx, home, p = 0, to = 0, run = false, done, time = 0, shake = 0, seen = {}, bolt0 = -9, pushed = 0;
+const get = (n, u) => async () => { const i = new Image(); i.src = u; await i.decode(); img[n] = i; };
+export async function loadApproach() { cv = $('approach'); cx = cv.getContext('2d'); await queue([['gate', 'assets/img/gate.webp'], ['door', 'assets/img/door.webp'], ['she', 'assets/tex/g_stand.webp'], ['reach', 'assets/tex/g_reach.webp']].map(([n, u]) => get(n, u)));
   // she is graded into the picture once, with plain compositing: canvas filters do nothing on iPhones
   if (img.she) { spr.win = grade(img.she, 260, '10,7,5', .97, 1, 1); spr.far = grade(img.she, 84, '104,124,134', .5, .9, 1); spr.path = grade(img.she, 200, '88,108,120', .46, .62, .97); } if (img.reach) spr.reach = grade(img.reach, 1100, '16,22,28', .24, 1, 1);
-  spr.out = document.createElement('canvas'); spr.out.width = 60; spr.out.height = 90; const o = spr.out.getContext('2d'); o.shadowColor = '#0a0f14'; o.shadowBlur = 7; o.fillStyle = '#0a0f14'; o.fillRect(9, 9, 42, 72); onOne?.(); }
+  spr.out = document.createElement('canvas'); spr.out.width = 60; spr.out.height = 90; const o = spr.out.getContext('2d'); o.shadowColor = '#0a0f14'; o.shadowBlur = 7; o.fillStyle = '#0a0f14'; o.fillRect(9, 9, 42, 72); }
 // h pixels tall, washed with a colour, legs lost in the mist between f0 and f1 of her height
 function grade(im, h, rgb, k, f0, f1) { const c = document.createElement('canvas'); c.height = h; c.width = Math.round(h * im.width / im.height); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, h); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(${rgb},${k})`; x.fillRect(0, 0, c.width, h); if (f0 < 1) { x.globalCompositeOperation = 'destination-out'; const g = x.createLinearGradient(0, h * f0, 0, h * f1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, h * f0, c.width, h); } return c; }
-export function startApproach(cb) { done = cb; run = true; p = to = 0; seen = {}; pushed = -9; bolt0 = -9; cv.hidden = false; cv.classList.remove('gone'); $('walkText').hidden = false; $('walkText').classList.add('cueing'); size(); addEventListener('resize', size); A.loop('l_rain', .55); A.loop('l_wind', .4); A.play('gate', { vol: .9 }); }
-const size = () => { cv.width = Math.round(innerWidth * Math.min(devicePixelRatio, 1.5)); cv.height = Math.round(innerHeight * Math.min(devicePixelRatio, 1.5)); };
+// `house` tells how far the house is: 1 when it can be entered
+export function startApproach(cb, house) { done = cb; home = house; run = true; p = to = 0; seen = {}; pushed = -9; bolt0 = -9; cv.hidden = false; cv.classList.remove('gone'); $('walkText').hidden = false; $('walkText').classList.add('cueing'); size(); addEventListener('resize', size); A.loop('l_rain', .55); A.loop('l_wind', .4); A.play('gate', { vol: .9 }); }
+const size = () => { cv.width = Math.round(innerWidth * Math.min(devicePixelRatio, 1.5)); cv.height = Math.round(innerHeight * Math.min(devicePixelRatio, 1.5)); E.baseFov = innerWidth < innerHeight ? 74 : 62; };
 export const pushApproach = (px) => { if (run) { to = Math.max(0, Math.min(1, to + px / 5200)); pushed = time; } };
 export const approaching = () => run; export const jumpTo = (v) => { p = to = v; };
 const bolt = (big) => { bolt0 = time; A.play(big ? 'thunder' : 'thunderfar', { vol: big ? 1 : .7, delay: big ? .12 : .8, dry: true }); };
@@ -44,8 +45,8 @@ export function tickApproach(dt) {
   else if (light > .01) { cx.fillStyle = `rgba(190,212,255,${.3 * light})`; cx.globalCompositeOperation = 'screen'; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'source-over'; }
   cx.strokeStyle = 'rgba(180,200,225,.22)'; cx.lineWidth = Math.max(1, W / 900); cx.beginPath(); for (let i = 0; i < 130; i++) { const sp = 1.6 + (i % 7) * .22, x = ((i * 137.5) % 1000) / 1000 * W * 1.1, y = ((i * 71.3 % 1000) / 1000 + time * sp) % 1.15 * H; cx.moveTo(x, y); cx.lineTo(x - H * .008, y + H * .055); } cx.stroke();
   const g = cx.createRadialGradient(W / 2, H * .52, H * .2, W / 2, H * .52, Math.hypot(W, H) * .56); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.86)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-  const L = lines.find(([a, b]) => p >= a && p < b), box = $('walkText'), el = box.querySelector('p'); if (L && !(seen.b && hit < 1.2)) { const s = t(L[2]); if (el.textContent !== s) el.textContent = s; el.style.opacity = Math.min(1, (p - L[0]) * 60, (L[1] - p) * 60); } else el.style.opacity = 0;
+  const L = lines.find(([a, b]) => p >= a && p < b), box = $('walkText'), el = box.querySelector('p'); if (L && !(seen.b && hit < 1.2)) { const s = t(L[2]); if (el.textContent !== s) el.textContent = s; el.style.opacity = Math.min(1, (p - L[0]) * 60, (L[1] - p) * 60); } else if (p > .985 && home() < 1) { const s = t('atDoor', Math.floor(home() * 100)); if (el.textContent !== s) el.textContent = s; el.style.opacity = 1; } else el.style.opacity = 0;
   // how to walk is said until it is done, and said again whenever the visitor stands still
   box.classList.toggle('cueing', p < .93 && !(seen.b && hit < 2) && (p < .025 || time - pushed > 2.4)); box.querySelector('.trk i').style.width = p * 100 + '%';
-  A.fear = .1 + p * .55; if (p > .985) { run = false; box.hidden = true; removeEventListener('resize', size); cv.classList.add('gone'); setTimeout(() => { cv.hidden = true; }, 1300); done(); }
+  A.fear = .1 + p * .55; if (p > .985 && home() >= 1) { run = false; box.hidden = true; removeEventListener('resize', size); cv.classList.add('gone'); setTimeout(() => { cv.hidden = true; }, 1300); done(); }
 }

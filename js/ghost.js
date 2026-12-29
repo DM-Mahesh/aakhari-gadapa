@@ -14,7 +14,7 @@ class Figure {
       transformed.z+=uB*yy*yy; transformed.y-=abs(uB)*yy*yy*.25;`); };
     this.mesh = new THREE.Mesh(g, this.m); this.mesh.layers.set(layer); this.mesh.visible = false; this.mesh.renderOrder = 5; this.mesh.castShadow = false; scene.add(this.mesh); this.on = false; this.t = 0; this.tw = 0; this.q = [];
   }
-  pose(n) { if (TEX[n].userData.missing) n = 'g_stand'; this.n = n; const T = TEX[n]; if (this.m.map !== T) { const first = !this.m.map; this.m.map = T; this.m.emissiveMap = T; if (first) this.m.needsUpdate = true; } const a = T.image.width / T.image.height; this.mesh.scale.set(H[n] * a, H[n], 1); }
+  pose(n) { if (TEX[n].userData.missing) n = 'g_stand'; this.n = n; const T = TEX[n]; if (this.m.map !== T) { const first = !this.m.map; this.m.map = T; this.m.emissiveMap = T; if (first) this.m.needsUpdate = true; } const a = T.userData.a; this.mesh.scale.set(H[n] * a, H[n], 1); }
   show(n, x, y, z, o = {}) { this.pose(n); this.mesh.position.set(x, y, z); this.on = true; this.mesh.visible = true; this.u.head.value = o.head || 0; this.u.bend.value = o.bend || 0; this.u.sway.value = o.sway ?? 1; this.m.opacity = o.op ?? 1; this.m.emissiveIntensity = o.glow ?? .012; this.twitch = o.twitch ?? 0; this.fade = 0; this.q.length = 0; return this; }
   hide(f = 0) { if (!this.on) return; if (f) this.fade = f; else { this.on = false; this.mesh.visible = false; } }
   // steps toward a point in frozen jumps: [seconds until next jump], distance per jump
