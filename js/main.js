@@ -105,7 +105,7 @@ for (const [id, k] of [['vMusic', 'music'], ['vSfx', 'sfx'], ['vSens', 'sens'], 
 initCheck(); $('vGuide').onchange = (e) => { opt.guide = e.target.checked; applyOpt(); keepOpt(); };
 try { window.claude?.hot?.snapshot?.(() => playing ? Q.snapshot() : kept); } catch { /* not inside claude.ai */ }
 function wire() {
-  $('bTorch').onclick = Q.toggleTorch; $('bCandle').onclick = Q.toggleCandle; $('bAsk').onclick = Q.hint; $('act').onclick = Q.act; $('fDo').onclick = Q.focusDo; $('fBack').onclick = Q.unfocus; $('goal').onclick = Q.showWay; $('mFlee').onclick = Q.flee; Q.hold.exit = leaveGame; Q.hold.told = V.ended;
+  $('bTorch').onclick = Q.toggleTorch; $('bCandle').onclick = Q.toggleCandle; $('bAsk').onclick = Q.hint; $('act').onclick = Q.act; $('fDo').onclick = Q.focusDo; $('fAlt').onclick = Q.focusAlt; $('fBack').onclick = Q.unfocus; $('goal').onclick = Q.showWay; $('mFlee').onclick = Q.flee; Q.hold.exit = leaveGame; Q.hold.told = V.ended;
   Q.care.ask = () => { P.push = 0; P.path = null; P.keys = {}; turn = 0; stickOff(); Q.save(); check({ speak: () => tell('v_check', 500), on: () => { hushTale(); Q.carryOn(); $('view').focus({ preventScroll: true }); }, stop: () => leaveGame(true) }); };
   if (/[?&#]dev/.test(location.href)) window.__g = { ...Q.debug, Q, U, E, W, A, P, get G() { return H.G; }, get M() { return H.M; }, get angel() { return Q.debug.angel; }, step, pause: (v) => { paused = v; }, busy: H.busy, begin: () => { A.start(); $('intro').hidden = true; Q.begin(); play(); } };
 }
