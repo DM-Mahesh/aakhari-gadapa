@@ -6,5 +6,8 @@ export const saved = () => { try { const s = JSON.parse(localStorage.getItem(KEY
 // one line of downloads, a few at a time, in the order they will be needed. A thing that fails is asked for once more
 const line = [], MANY = 6; let out = 0; const pump = () => { while (out < MANY && line.length) { out++; line.shift()().finally(() => { out--; pump(); }); } };
 export const queue = (jobs, onOne, first) => { const all = jobs.map((job) => new Promise((ok) => { const go = () => job().catch(job).catch((e) => console.warn('load', e.message)).then(() => { onOne?.(); ok(); }); first ? line.unshift(go) : line.push(go); })); pump(); return Promise.all(all); };
-// between two pieces of heavy work the page gets its turn, so a finger is always answered
-export const rest = () => new Promise((r) => setTimeout(r));
+// Between two pieces of heavy work the page gets a whole frame, and while a finger is on the glass the work waits (never longer than a second and a half).
+// `hurry` is set when the player has nothing to do but wait for the house.
+export const turn = { hurry: false }; let slice = 0, hand = -1e9; for (const n of ['pointerdown', 'touchmove', 'wheel', 'keydown', 'input']) globalThis.addEventListener?.(n, () => { hand = performance.now(); }, { capture: true, passive: true });
+const frame = () => new Promise((r) => { if (document.hidden) return void setTimeout(r, 0); let on = true; const go = () => { if (!on) return; on = false; clearTimeout(k); setTimeout(r, 0); }, k = setTimeout(go, 150); requestAnimationFrame(go); });
+export const rest = async (now) => { const n = performance.now(); if (!now && n - slice < (turn.hurry ? 40 : 6)) return; do await frame(); while (!turn.hurry && performance.now() - hand < 300 && performance.now() - n < 1500); slice = performance.now(); };

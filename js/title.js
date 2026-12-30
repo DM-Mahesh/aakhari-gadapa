@@ -17,7 +17,7 @@ export async function drawTitle(cv) {
   const tmp = mk(W, H), tx = tmp.getContext('2d'); let t0 = 0, last = 0, whole = null;
   const front = (x, k) => (.20 + .40 * noise(x / F * 1.9 + 5, 2) + .20 * noise(x / F * 6, 8) + .07 * noise(x / F * 19, 3)) * k; const E = (k) => k < 0 ? 0 : k > 1 ? 1 : 1 - (1 - k) ** 3;
   // nothing is drawn while another page lies over the title
-  function frame(ms) { if (alive !== me) return; raf = requestAnimationFrame(frame); if (ms - last < 30 || document.getElementById('deal')?.hidden === false) return; last = ms; t0 ||= ms; paint((ms - t0) / 1000); }
+  function frame(ms) { if (alive !== me) return; raf = requestAnimationFrame(frame); if (ms - last < 30 || ['deal', 'warn', 'sure'].some((i) => document.getElementById(i)?.hidden === false)) return; last = ms; t0 ||= ms; paint((ms - t0) / 1000); }
   // the letters with the blood that has come over them so far. After a while it moves no more and is kept as one picture
   function letters(c, s) {
     c.drawImage(bone, 0, 0); const k = E((s - .2) / 5); tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, W, H); tx.fillStyle = '#000';

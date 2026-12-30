@@ -2,7 +2,7 @@
 import { t } from './text.js';
 import { $ } from './ui.js';
 import { A } from './audio.js';
-import { E, queue } from './state.js';
+import { E, queue, turn } from './state.js';
 const img = {}, spr = {}; let cv, cx, home, p = 0, to = 0, run = false, done, time = 0, shake = 0, seen = {}, bolt0 = -9, pushed = 0;
 const get = (n, u) => async () => { const i = new Image(); i.src = u; await i.decode(); img[n] = i; };
 export async function loadApproach() { cv = $('approach'); cx = cv.getContext('2d'); await queue([['gate', 'assets/img/gate.webp'], ['door', 'assets/img/door.webp'], ['she', 'assets/tex/g_stand.webp'], ['reach', 'assets/tex/g_reach.webp']].map(([n, u]) => get(n, u)));
@@ -12,8 +12,9 @@ export async function loadApproach() { cv = $('approach'); cx = cv.getContext('2
 // h pixels tall, washed with a colour, legs lost in the mist between f0 and f1 of her height
 function grade(im, h, rgb, k, f0, f1) { const c = document.createElement('canvas'); c.height = h; c.width = Math.round(h * im.width / im.height); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, h); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(${rgb},${k})`; x.fillRect(0, 0, c.width, h); if (f0 < 1) { x.globalCompositeOperation = 'destination-out'; const g = x.createLinearGradient(0, h * f0, 0, h * f1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, h * f0, c.width, h); } return c; }
 // `house` tells how far the house is: 1 when it can be entered
+export function readyApproach(on = true) { if (run) return; cv.hidden = !on; if (!on) return; cv.classList.remove('gone'); p = to = 0; size(); if (!img.gate) return; cx.fillStyle = '#030406'; cx.fillRect(0, 0, cv.width, cv.height); cover(img.gate, 1.04, .5366, .625); }
 export function startApproach(cb, house) { done = cb; home = house; run = true; p = to = 0; seen = {}; pushed = -9; bolt0 = -9; cv.hidden = false; cv.classList.remove('gone'); $('walkText').hidden = false; $('walkText').classList.add('cueing'); size(); addEventListener('resize', size); A.loop('l_rain', .55); A.loop('l_wind', .4); A.play('gate', { vol: .9 }); }
-const size = () => { cv.width = Math.round(innerWidth * Math.min(devicePixelRatio, 1.5)); cv.height = Math.round(innerHeight * Math.min(devicePixelRatio, 1.5)); E.baseFov = innerWidth < innerHeight ? 74 : 62; };
+const size = () => { const w = Math.round(innerWidth * Math.min(devicePixelRatio, 1.5)), h = Math.round(innerHeight * Math.min(devicePixelRatio, 1.5)); if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; E.baseFov = innerWidth < innerHeight ? 74 : 62; };
 export const pushApproach = (px) => { if (run) { to = Math.max(0, Math.min(1, to + px / 5200)); pushed = time; } };
 export const approaching = () => run; export const jumpTo = (v) => { p = to = v; };
 const bolt = (big) => { bolt0 = time; A.play(big ? 'thunder' : 'thunderfar', { vol: big ? 1 : .7, delay: big ? .12 : .8, dry: true }); };
@@ -48,5 +49,5 @@ export function tickApproach(dt) {
   const L = lines.find(([a, b]) => p >= a && p < b), box = $('walkText'), el = box.querySelector('p'); if (L && !(seen.b && hit < 1.2)) { const s = t(L[2]); if (el.textContent !== s) el.textContent = s; el.style.opacity = Math.min(1, (p - L[0]) * 60, (L[1] - p) * 60); } else if (p > .985 && home() < 1) { const s = t('atDoor', Math.floor(home() * 100)); if (el.textContent !== s) el.textContent = s; el.style.opacity = 1; } else el.style.opacity = 0;
   // how to walk is said until it is done, and said again whenever the visitor stands still
   box.classList.toggle('cueing', p < .93 && !(seen.b && hit < 2) && (p < .025 || time - pushed > 2.4)); box.querySelector('.trk i').style.width = p * 100 + '%';
-  A.fear = .1 + p * .55; if (p > .985 && home() >= 1) { run = false; box.hidden = true; removeEventListener('resize', size); cv.classList.add('gone'); setTimeout(() => { cv.hidden = true; }, 1300); done(); }
+  turn.hurry = p > .985; A.fear = .1 + p * .55; if (p > .985 && home() >= 1) { run = turn.hurry = false; box.hidden = true; removeEventListener('resize', size); cv.classList.add('gone'); setTimeout(() => { cv.hidden = true; }, 1300); done(); }
 }

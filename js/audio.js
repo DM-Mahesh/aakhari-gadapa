@@ -1,3 +1,4 @@
+import { rest } from './state.js';
 // Sound: buses, room echo, positioned one-shots, seamless loops, and a heart that follows fear.
 const rnd = (a, b) => a + Math.random() * (b - a);
 class Sound {
@@ -11,15 +12,15 @@ class Sound {
     this.master = c.createGain(); this.master.connect(comp); const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08; const trim = c.createGain(); trim.gain.value = .82; comp.connect(trim); trim.connect(lim); lim.connect(c.destination); this.out = lim;
     const bus = (v) => { const g = c.createGain(); g.gain.value = v; g.connect(this.master); return g; };
     this.music = bus(this.vol.music); this.sfx = bus(this.vol.sfx); this.amb = bus(this.vol.sfx);
-    this.send = c.createGain(); this.send.gain.value = .3; this.verb = c.createConvolver(); this.verb.buffer = this.impulse(2.6, 2.4);
+    this.send = c.createGain(); this.send.gain.value = .3; this.verb = c.createConvolver(); this.impulse(2.6, 2.4).then((b) => { this.verb.buffer = b; });
     this.send.connect(this.verb); this.verb.connect(this.sfx);
     this.duck = c.createBiquadFilter(); this.duck.type = 'lowpass'; this.duck.frequency.value = 20000;
     for (const [n, a] of Object.entries(this.wait)) this.decode(n, a);
     if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* older iOS */ }
   }
-  impulse(sec, pow) {
+  async impulse(sec, pow) {
     const c = this.ctx, n = Math.floor(sec * c.sampleRate), b = c.createBuffer(2, n, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { const e = Math.pow(1 - i / n, pow), k = .35 + .55 * (i / n); lp += ((Math.random() * 2 - 1) - lp) * (1 - k); d[i] = lp * e; } }
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { if (!(i & 4095)) await rest(); const e = Math.pow(1 - i / n, pow), k = .35 + .55 * (i / n); lp += ((Math.random() * 2 - 1) - lp) * (1 - k); d[i] = lp * e; } }
     return b;
   }
   setRoom(kind) { if (!this.ctx || this.room === kind) return; this.room = kind; const w = { out: .06, hall: .42, lib: .14, pooja: .3, bed: .16, cellar: .6 }[kind] ?? .2; this.send.gain.setTargetAtTime(w, this.ctx.currentTime, .4); }
@@ -27,12 +28,12 @@ class Sound {
   get(n) { return (this.asked ??= {})[n] ??= (async () => { const r = await fetch(`assets/sfx/${n}.mp3`); if (!r.ok) throw new Error(n + ' ' + r.status); const a = await r.arrayBuffer(); if (this.ctx) await this.decode(n, a); else this.wait[n] = a; })().catch((e) => { delete this.asked[n]; throw e; }); }
   async decode(n, a) {
     delete this.wait[n];
-    try { let b = await this.ctx.decodeAudioData(a); if (/^[lm]_/.test(n)) b = this.seamless(b, n[0] === 'm' ? 3 : 1.2); this.buf[n] = b; if (this.want?.[n]) this.loop(n, ...this.want[n]); } catch (e) { console.warn('decode', n, e.message); }
+    try { let b = await this.ctx.decodeAudioData(a); if (/^[lm]_/.test(n)) b = await this.seamless(b, n[0] === 'm' ? 3 : 1.2); this.buf[n] = b; if (this.want?.[n]) this.loop(n, ...this.want[n]); } catch (e) { console.warn('decode', n, e.message); }
   }
   // folds the tail over the head, so a loop has no gap and no click
-  seamless(b, x) {
+  async seamless(b, x) {
     const sr = b.sampleRate, f = Math.floor(Math.min(x, b.duration / 3) * sr), n = b.length - f, o = this.ctx.createBuffer(b.numberOfChannels, n, sr);
-    for (let c = 0; c < b.numberOfChannels; c++) { const i = b.getChannelData(c), d = o.getChannelData(c); d.set(i.subarray(0, n)); for (let k = 0; k < f; k++) { const p = k / f; d[k] = i[k] * Math.sin(p * Math.PI / 2) + i[n + k] * Math.cos(p * Math.PI / 2); } }
+    for (let c = 0; c < b.numberOfChannels; c++) { const i = b.getChannelData(c), d = o.getChannelData(c); d.set(i.subarray(0, n)); for (let k = 0; k < f; k++) { if (!(k & 8191)) await rest(); const p = k / f; d[k] = i[k] * Math.sin(p * Math.PI / 2) + i[n + k] * Math.cos(p * Math.PI / 2); } }
     return o;
   }
   play(n, o = {}) {

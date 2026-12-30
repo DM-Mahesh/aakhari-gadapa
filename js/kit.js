@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from '../lib/RoundedBoxGeometry.js';
-import { queue } from './state.js';
+import { queue, rest } from './state.js';
 export { THREE };
 export const TEX = {};
 const FLAT = { wall_hall: '#3f5f5c', wall_lib: '#3e4a37', wall_pooja: '#6e3524', wall_bed: '#5a4a45', brick: '#4a3a30', tiles: '#5d4a3c', boards: '#3a2a1e', flags: '#4c4c48', ceil: '#2b2019', teak: '#3b2415', rust: '#4a3023', brass: '#8a6a2c', cloth: '#a59c88', carpet: '#4a1f1a', paper: '#c0ab80', books: '#33241a', gold: '#b08a2e', mud: '#2b241d' };
@@ -51,7 +51,9 @@ export function finish(g, mat, { uv = 'world', m, turn, shade = 1, matrix } = {}
 export class Batch {
   constructor() { this.by = new Map(); }
   add(mat, g, o) { if (typeof mat === 'string') mat = MAT[mat]; const r = finish(g, mat, o); if (!this.by.has(mat)) this.by.set(mat, []); this.by.get(mat).push(r); return this; }
-  build(group, shadow = true) { for (const [mat, list] of this.by) { const me = new THREE.Mesh(mergeGeometries(list), mat); me.castShadow = shadow && !mat.transparent; me.receiveShadow = true; me.matrixAutoUpdate = false; me.name = 'static'; group.add(me); } }
+  one(group, shadow, mat, list) { const me = new THREE.Mesh(mergeGeometries(list), mat); me.castShadow = shadow && !mat.transparent; me.receiveShadow = true; me.matrixAutoUpdate = false; me.name = 'static'; group.add(me); }
+  build(group, shadow = true) { for (const [mat, list] of this.by) this.one(group, shadow, mat, list); }
+  async join(group, shadow = true) { for (const [mat, list] of this.by) { await rest(); this.one(group, shadow, mat, list); } }
 }
 export const box = (w, h, d, x = 0, y = 0, z = 0, r = 0) => (r ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d)).translate(x, y, z);
 export const cyl = (r0, r1, h, x = 0, y = 0, z = 0, s = 18) => new THREE.CylinderGeometry(r0, r1, h, s).translate(x, y, z);
@@ -75,7 +77,9 @@ export function slab(mat, { axis, at: c, a, b, y0, y1, face, holes = [], soft = 
   }
   return out;
 }
-export function ctex(w, h, draw, o = {}) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h, c); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; Object.assign(t, o); t.redraw = () => { x.clearRect(0, 0, w, h); draw(x, w, h, c); t.needsUpdate = true; }; return t; }
+// a big canvas marked `later` is drawn when the rooms stand, before anything is handed to the 3D screen; its drawing may stop at each `yield`
+const LATER = []; export const drawLater = async () => { for (const f of LATER.splice(0)) { await rest(); const g = f(); if (g?.next) while (!g.next().done) await rest(); } };
+export function ctex(w, h, draw, o = {}) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), all = () => { const g = draw(x, w, h, c); if (g?.next) while (!g.next().done); }; if (o.later) { delete o.later; LATER.push(() => draw(x, w, h, c)); } else all(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; Object.assign(t, o); t.redraw = () => { x.clearRect(0, 0, w, h); all(); t.needsUpdate = true; }; return t; }
 export const TE = '"Tiro Telugu","Nirmala UI",serif';
 export function rng(s) { return () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0), ((s ^ s >>> 13) >>> 0) / 4294967296); }
 // dusty cloth thrown over furniture
