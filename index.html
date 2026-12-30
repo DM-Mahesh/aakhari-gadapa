@@ -43,6 +43,7 @@
 <link rel="modulepreload" href="js/legal.js">
 <link rel="modulepreload" href="js/check.js">
 <link rel="modulepreload" href="js/visit.js">
+<link rel="modulepreload" href="js/live.js">
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
 <body>
@@ -64,6 +65,8 @@
     <button id="bBook" class="ico"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><i></i><b hidden></b></button>
   </div>
   <button id="bMenu" class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a id="bHome" class="ico" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500L12 4l8.500 7.500M6 10v9.500h4.500V14h3v5.500H18V10"/></svg></a>
+  <button id="bWho" class="lv" data-live="list" hidden><i></i><span></span></button>
   <div id="tl"><button id="goal" hidden><b></b><span></span></button><div id="bag"></div></div>
   <div id="way" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path class="ring" d="M24 9a15 15 0 1 1 0 30 15 15 0 0 1 0-30z"/><path class="ar" d="M17 12l14 12-14 12"/></svg></div>
   <div id="stick" aria-hidden="true"><i></i><span></span></div>
@@ -75,18 +78,20 @@
 <section id="sheet" hidden role="dialog" aria-modal="true"><div class="paper"><div class="body" tabindex="0"></div></div><div class="row"><button id="sHeat" hidden></button><button id="sClose"></button></div></section>
 <section id="book" hidden role="dialog" aria-modal="true"><div class="cover"><h2></h2><div class="gadapa"></div><div class="pages"></div></div><div class="row"><button id="bookClose"></button></div></section>
 <section id="menu" hidden role="dialog" aria-modal="true"><div class="cover"><h2></h2><div class="row top"><button id="mExit"></button><button id="mClose"></button></div>
+  <div id="mWho" hidden><h3></h3><ul class="lvl"></ul></div>
   <label class="set"><span id="mMusic"></span><input id="vMusic" type="range" min="0" max="100" value="80"></label>
   <label class="set"><span id="mSfx"></span><input id="vSfx" type="range" min="0" max="100" value="100"></label>
   <label class="set"><span id="mSens"></span><input id="vSens" type="range" min="40" max="200" value="100"></label>
   <label class="set"><span id="mBright"></span><input id="vBright" type="range" min="70" max="180" value="100"></label>
   <label class="set"><span id="mCalm"></span><input id="vCalm" type="checkbox"></label>
   <label class="set"><span id="mGuide"></span><input id="vGuide" type="checkbox" checked></label>
-  <div class="row col"><button id="mLang"></button><button id="mHow"></button><button id="mFlee"></button><button id="mReset"></button></div><p class="law"><button data-law="terms"></button><button data-law="privacy"></button></p><p id="mCred"></p></div>
+  <div class="row col"><a id="mHome" href="../"></a><button id="mLang"></button><button id="mHow"></button><button id="mFlee"></button><button id="mReset"></button></div><p class="law"><button data-law="terms"></button><button data-law="privacy"></button></p><p id="mCred"></p></div>
 </section>
 <section id="choice" hidden role="dialog" aria-modal="true"><div class="cover"><p></p><div class="row col"><button id="cFree"></button><button id="cGold"></button></div></div></section>
 
 <section id="intro">
   <div class="rain"></div>
+  <a id="iHome" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500L12 4l8.500 7.500M6 10v9.500h4.500V14h3v5.500H18V10"/></svg><span></span></a>
   <div class="lang" role="group" aria-label="Language"><button data-l="te" lang="te">తెలుగు</button><button data-l="en" lang="en">English</button></div>
   <div class="center">
     <p id="iBy"><img src="assets/img/adbhutaha.webp" alt="" width="30" height="31"><span>అద్భుతహ సమర్పించు</span></p>
@@ -110,7 +115,7 @@
     <label class="tick"><input type="checkbox" id="k2"><span id="dk2"></span></label>
     <label class="tick"><input type="checkbox" id="k3"><span id="dk3"></span></label>
     <p class="law"><button data-law="terms"></button><button data-law="privacy"></button></p>
-    <div id="dWho" hidden><label for="dName" id="dNameL"></label><input id="dName" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="dNameP"><p id="dNameP"></p></div>
+    <div id="dWho" hidden><label for="dName" id="dNameL"></label><input id="dName" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="dNameP"><p id="dNameP"></p><label class="tick" id="dShowL"><input type="checkbox" id="dShow" checked><span id="dShowT"></span></label></div>
     <label class="tick calm"><input type="checkbox" id="dCalmV"><span id="dCalm"></span></label>
     <p id="dNeed"></p>
     <div class="row"><button id="dGo" disabled></button><button id="dNo"></button></div>
