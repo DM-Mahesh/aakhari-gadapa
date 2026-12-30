@@ -31,7 +31,7 @@
 <link rel="icon" href="assets/img/icon.png"><link rel="apple-touch-icon" href="assets/img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/live.css"><link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;600;800&amp;family=Ramaraja&amp;family=Tiro+Telugu:ital@0;1&amp;display=swap" id="fonts" media="print" onload="this.media='all'">
 <link rel="modulepreload" href="js/main.js">
 <link rel="modulepreload" href="js/state.js">
@@ -66,7 +66,7 @@
   </div>
   <button id="bMenu" class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a id="bHome" class="ico" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500L12 4l8.500 7.500M6 10v9.500h4.500V14h3v5.500H18V10"/></svg></a>
-  <button id="bWho" class="lv" data-live="list" hidden><i></i><span></span></button>
+  <button id="bWho" class="lv" data-live="now" hidden><i></i><span></span></button>
   <div id="tl"><button id="goal" hidden><b></b><span></span></button><div id="bag"></div></div>
   <div id="way" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path class="ring" d="M24 9a15 15 0 1 1 0 30 15 15 0 0 1 0-30z"/><path class="ar" d="M17 12l14 12-14 12"/></svg></div>
   <div id="stick" aria-hidden="true"><i></i><span></span><span></span><svg viewBox="0 0 124 124"><path class="u" d="M56 13l6-6 6 6"/><path class="d" d="M56 111l6 6 6-6"/><path d="M14 54q-6 8 0 16M14 54l-5 2M14 54l2 5"/><path d="M110 54q6 8 0 16M110 54l5 2M110 54l-2 5"/></svg></div>
@@ -80,14 +80,13 @@
 <section id="sheet" hidden role="dialog" aria-modal="true"><div class="paper"><div class="body" tabindex="0"></div></div><div class="row"><button id="sHeat" hidden></button><button id="sClose"></button></div></section>
 <section id="book" hidden role="dialog" aria-modal="true"><div class="cover"><h2></h2><div class="gadapa"></div><div class="pages"></div></div><div class="row"><button id="bookClose"></button></div></section>
 <section id="menu" hidden role="dialog" aria-modal="true"><div class="cover"><h2></h2><div class="row top"><button id="mExit"></button><button id="mClose"></button></div>
-  <div id="mWho" hidden><h3></h3><ul class="lvl"></ul></div>
   <label class="set"><span id="mMusic"></span><input id="vMusic" type="range" min="0" max="100" value="80"></label>
   <label class="set"><span id="mSfx"></span><input id="vSfx" type="range" min="0" max="100" value="100"></label>
   <label class="set"><span id="mSens"></span><input id="vSens" type="range" min="40" max="200" value="100"></label>
   <label class="set"><span id="mBright"></span><input id="vBright" type="range" min="70" max="180" value="100"></label>
   <label class="set"><span id="mCalm"></span><input id="vCalm" type="checkbox"></label>
   <label class="set"><span id="mGuide"></span><input id="vGuide" type="checkbox" checked></label>
-  <div class="row col"><a id="mHome" href="../"></a><button id="mLang"></button><button id="mHow"></button><button id="mFlee"></button><button id="mReset"></button></div><p class="law"><button data-law="terms"></button><button data-law="privacy"></button></p><p id="mCred"></p></div>
+  <div class="row col"><a id="mHome" href="../"></a><button id="mTop" data-live="top" hidden></button><button id="mLang"></button><button id="mHow"></button><button id="mFlee"></button><button id="mReset"></button></div><p class="law"><button data-law="terms"></button><button data-law="privacy"></button></p><p id="mCred"></p></div>
 </section>
 <section id="choice" hidden role="dialog" aria-modal="true"><div class="cover"><p></p><div class="row col"><button id="cFree"></button><button id="cGold"></button></div></div></section>
 
@@ -102,7 +101,7 @@
     <div class="gadapa" id="loader" aria-hidden="true"></div>
     <p id="iWarn">లోపల నిధి ఉంది. దానికి కాపలా కూడా ఉంది.</p>
     <div class="row"><button id="iGo" onclick="window.__tap=1">గేటు తెరువు</button><button id="iNew" hidden></button></div>
-    <p class="law"><button data-law="terms"></button><button data-law="privacy"></button></p>
+    <p class="law"><button id="iTop" data-live="top" hidden></button><button data-law="terms"></button><button data-law="privacy"></button></p>
   </div>
 </section>
 <section id="wait" hidden role="status"><div class="center"><h2 id="tH"></h2><div class="gadapa"></div><p id="tP"></p><div class="row"><button id="tAgain" class="main" hidden></button></div></div></section>
@@ -117,7 +116,7 @@
     <label class="tick"><input type="checkbox" id="k2"><span id="dk2"></span></label>
     <label class="tick"><input type="checkbox" id="k3"><span id="dk3"></span></label>
     <p class="law"><button data-law="terms"></button><button data-law="privacy"></button></p>
-    <div id="dWho" hidden><label for="dName" id="dNameL"></label><input id="dName" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="dNameP"><p id="dNameP"></p><label class="tick" id="dShowL"><input type="checkbox" id="dShow" checked><span id="dShowT"></span></label></div>
+    <div id="dWho" hidden><label for="dName" id="dNameL"></label><input id="dName" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="dNameP"><p id="dNameP"></p></div>
     <label class="tick calm"><input type="checkbox" id="dCalmV"><span id="dCalm"></span></label>
     <p id="dNeed"></p>
     <div class="row"><button id="dGo" disabled></button><button id="dNo"></button></div>
