@@ -2,7 +2,7 @@
 // Only on the game's own address. Nothing the player says about their health is ever sent from here.
 const URL_ = 'https://addreuuzafqxmrxardtv.supabase.co/rest/v1/rpc/gadapa_visit', KEY = 'sb_publishable_25_8tB8LFmdMLYFscsJFQg_83ksVg76'; // a public key: it can write one visit and read nothing
 const test = /[?&]count\b/.test(location.search);
-export const COUNTS = location.hostname === 'gadapa.adbhutaha.in' || (location.hostname === 'localhost' && test);
+export const COUNTS = location.hostname === 'games.adbhutaha.in' || (location.hostname === 'localhost' && test);
 const sends = COUNTS && (test || !/[?&#]dev/.test(location.href)), EVERY = 60; // seconds between messages: few, to stay light on the database
 export const tidy = (s) => [...s.replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]+/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, 40).join('').trim(), named = (s) => /[\p{L}\p{N}]/u.test(tidy(s));
 let me = null, sent = 0;

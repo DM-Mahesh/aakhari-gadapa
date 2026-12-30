@@ -5,8 +5,8 @@
 <script>
 // One address. The old one, and this one without https, pass everyone on with the place they had reached (no name is in it).
 (() => {
-  const KEY = 'aakhari-gadapa-1', NEW = 'https://gadapa.adbhutaha.in/', L = location, kept = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-  if (/\.github\.io$/.test(L.hostname) || /^http:\/\/gadapa\./.test(L.href)) { const s = kept(); L.replace(NEW + L.search + (s ? '#save=' + encodeURIComponent(s) : L.hash)); return; }
+  const KEY = 'aakhari-gadapa-1', NEW = 'https://games.adbhutaha.in/gadapa/', L = location, kept = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  if (/\.github\.io$/.test(L.hostname) || /^http:\/\/games\./.test(L.href)) { const s = kept(); L.replace(NEW + L.search + (s ? '#save=' + encodeURIComponent(s) : L.hash)); return; }
   const m = /^#save=(.+)/.exec(L.hash); if (!m) return; history.replaceState(null, '', L.pathname + L.search);
   // a link can be written by anyone: only plain numbers and words are let in, and never over a game already saved here
   try { const s = decodeURIComponent(m[1]); if (/^[\w.,:"{}[\]+-]{2,6000}$/.test(s) && JSON.parse(s).v === 1 && !kept()) localStorage.setItem(KEY, s); } catch { /* start from the beginning */ }
@@ -20,9 +20,9 @@
 <meta property="og:site_name" content="Adbhutaha">
 <meta property="og:title" content="ఆఖరి గడప">
 <meta property="og:description" content="1949 నుంచి మూసి ఉన్న ఇల్లు. లోపల నిధి ఉంది. దానికి కాపలా కూడా ఉంది. భయానక ఆట, 18 ఏళ్ళు నిండినవాళ్ళకే. సమర్పణ: అద్భుతహ.">
-<link rel="canonical" href="https://gadapa.adbhutaha.in/">
-<meta property="og:url" content="https://gadapa.adbhutaha.in/">
-<meta property="og:image" content="https://gadapa.adbhutaha.in/assets/img/share.jpg">
+<link rel="canonical" href="https://games.adbhutaha.in/gadapa/">
+<meta property="og:url" content="https://games.adbhutaha.in/gadapa/">
+<meta property="og:image" content="https://games.adbhutaha.in/gadapa/assets/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
