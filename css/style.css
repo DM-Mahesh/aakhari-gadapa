@@ -157,6 +157,7 @@ section{position:absolute;inset:0;z-index:10}
 .cue .wheel rect{fill:rgba(4,5,7,.6)}.cue .wh{stroke:#f0c24a;stroke-width:5;animation:wh 1.3s infinite}@keyframes wh{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(18px);opacity:0}}
 .cue svg,.cue>span{opacity:0;transition:opacity .45s}.cueing .cue svg,.cueing .cue>span{opacity:1}
 .trk{display:block;height:4px;margin:12px auto 2px;width:min(300px,70vw);background:rgba(217,207,184,.24);border-radius:2px}.trk i{display:block;height:100%;width:0;background:var(--haldi);border-radius:2px}
+#end>.center,#end .gadapa{max-width:100%;min-width:0}
 #end{background:#040507;display:grid;place-items:center;overflow:hidden auto;padding:28px 18px;z-index:40}
 #menu .row.top{margin:2px 0 14px;flex-wrap:nowrap}#menu .row.top button{flex:1;padding:10px 8px}#menu .row.top button:first-child{border-color:#e58a6a;background:rgba(67,25,14,.75)}#menu .row.top #mClose{border-color:var(--haldi);background:rgba(74,54,8,.75)}
 #walkOut{position:absolute;top:max(12px,var(--top));right:12px;pointer-events:auto;min-height:46px;padding:8px 16px;border:1px solid rgba(217,207,184,.45);border-radius:3px;background:rgba(4,5,7,.72);z-index:6}
@@ -187,3 +188,6 @@ section{position:absolute;inset:0;z-index:10}
 
 @media(max-height:480px){.touch #learn .tip{left:calc(var(--edge) + 214px);right:calc(var(--edge) + 214px);bottom:var(--bot);width:auto;padding:8px 14px 3px}#learnT{font-size:1rem;line-height:1.42}#learnNo{min-height:36px}#learn[data-s=l] .hand{top:40%}}
 #hud:has(#learn:not([hidden])) #act{top:calc(50% - 78px)}
+/* the name of a thing never lies on the spoken line; with the phone held sideways the line goes to the top, over the goal, so that the middle stays free */
+@media not all and (orientation:landscape) and (max-height:520px){#hud:has(#say.on) #act{top:min(calc(50% + 34px),calc(var(--say,100vh) - 52px))}}
+@media(orientation:landscape) and (max-height:520px){#hud:not(:has(#found:not([hidden]))) #say{top:calc(var(--top) + 2px);bottom:auto;width:min(520px,calc(100vw - 270px));font-size:1.06rem;line-height:1.55;padding:2px 16px;background:linear-gradient(90deg,transparent,rgba(4,5,7,.5) 16% 84%,transparent)}#hud:has(#say.on) #goal,#hud:has(#say.on) #coach{opacity:0;animation:none;transition:opacity .15s}}
