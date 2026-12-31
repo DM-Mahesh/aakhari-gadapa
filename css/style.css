@@ -197,3 +197,5 @@ section{position:absolute;inset:0;z-index:10}
 @media(max-height:620px) and (min-height:481px) and (max-width:619px){#intro:not(:has(#iBg)) #iPic img{height:min(100vw,38vh);height:min(100vw,38svh)}#intro:not(:has(#iBg)) .gadapa{width:min(300px,66vw)}#intro:not(:has(#iBg)) #iWarn{margin:4px auto 8px}#intro:not(:has(#iBg)) .row{margin-top:0}}
 /* the question about help lies under the goal, over nothing that has to be pressed */
 #hud .lvq{top:calc(var(--top) + 134px)}@media(max-height:480px){#hud:has(.lvq) #goal{opacity:0}#hud .lvq{top:calc(var(--top) + 6px)}}
+/* the narrowest phones: a smaller stick, so that the turn button does not lie on the help button */
+@media(max-width:345px){#stick{width:106px;height:106px}#stick i{width:46px;height:46px;margin:-23px}#stick i+span{top:13px}#stick span{bottom:11px;font-size:.7rem}#bTurn{left:calc(var(--edge) + 114px);width:46px;height:46px}#bTurn i{left:calc(50% + 6px);font-size:.66rem}#learn .hand{left:calc(var(--edge) + 55px)}}
