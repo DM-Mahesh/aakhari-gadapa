@@ -195,3 +195,5 @@ section{position:absolute;inset:0;z-index:10}
 @media(max-height:480px){#intro:not(:has(#iBg)) #iPic img{height:min(42vw,31vh);height:min(42vw,31svh)}#intro:not(:has(#iBg)) .gadapa{width:min(220px,36vw)}#intro:not(:has(#iBg)) #iWarn{margin:2px auto 6px;line-height:1.4}#intro:not(:has(#iBg)) .row{margin-top:0}#intro:not(:has(#iBg)) .law{margin:0;line-height:1.2}}
 @media(max-height:480px) and (max-width:700px){#intro:not(:has(#iBg)) .kicker{display:none}}@media(max-height:480px) and (min-width:620px) and (max-width:700px){#intro:not(:has(#iBg)) h1{margin-top:30px}}
 @media(max-height:620px) and (min-height:481px) and (max-width:619px){#intro:not(:has(#iBg)) #iPic img{height:min(100vw,38vh);height:min(100vw,38svh)}#intro:not(:has(#iBg)) .gadapa{width:min(300px,66vw)}#intro:not(:has(#iBg)) #iWarn{margin:4px auto 8px}#intro:not(:has(#iBg)) .row{margin-top:0}}
+/* the question about help lies under the goal, over nothing that has to be pressed */
+#hud .lvq{top:calc(var(--top) + 134px)}@media(max-height:480px){#hud .lvq{top:calc(var(--top) + 6px)}}
