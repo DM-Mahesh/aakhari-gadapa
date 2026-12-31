@@ -9,7 +9,7 @@ import { stopTitle, drawTitle } from './title.js';
 import { VERSION } from './legal.js';
 import { initCheck, check } from './check.js';
 import * as V from './visit.js';
-import { makeLive } from './live.js';
+import { makeLive } from './live.js'; import { makeCard } from './card.js';
 import * as Learn from './learn.js';
 let H = null, Q = null, W = null; // the house, its game and its rooms, once they are here
 const { $ } = U, OPT = 'aakhari-gadapa-opt'; let opt = { music: 80, sfx: 100, sens: 100, bright: 100, calm: matchMedia('(prefers-reduced-motion:reduce)').matches, guide: true, lang: 'te' }; try { Object.assign(opt, JSON.parse(localStorage.getItem(OPT)) || {}); } catch { /* defaults */ }
@@ -75,7 +75,7 @@ function sureFirst(s, fresh) {
 }
 let going = false; // from the first step of the walk
 // who else is in the house right now: shown only when nothing is happening, never over a paper, a puzzle or her
-let LV = null; const company = () => { if (!V.COUNTS && !window.__live) return null; return LV ??= makeLive({ id: 'gadapa', L: (te, en) => lang === 'te' ? te : en, level: () => playing && Q ? Math.min(5, Q.crossed() + 1) : 0, word: (l) => lang === 'te' ? `${l}వ గడప` : `threshold ${l}`, zero: () => lang === 'te' ? 'ఇంటి బయట' : 'outside the house', score: () => playing && Q ? { s: Math.floor(Q.S.time), d: Q.S.ended ? 1 : 0, h: Q.S.hints } : null, host: () => $('hud'), quiet: () => !playing || gone || !Q || Q.hold.v || !!Q.F || !!U.ui.open || H.busy() || E.fear > .25 || !$('learn').hidden || $('coach').classList.contains('on') || $('say').classList.contains('on'), onOpen: () => { if (playing && !gone && !U.ui.open && $('end').hidden) openMenu(); } }); };
+let LV = null, CARD = null; const company = () => { if (!V.COUNTS && !window.__live) return null; return LV ??= makeLive({ id: 'gadapa', L: (te, en) => lang === 'te' ? te : en, level: () => playing && Q ? Math.min(5, Q.crossed() + 1) : 0, word: (l) => lang === 'te' ? `${l}వ గడప` : `threshold ${l}`, zero: () => lang === 'te' ? 'ఇంటి బయట' : 'outside the house', score: () => playing && Q ? { s: Math.floor(Q.S.time), d: Q.S.ended ? 1 : 0, h: Q.S.hints } : null, host: () => $('hud'), quiet: () => !playing || gone || !Q || Q.hold.v || !!Q.F || !!U.ui.open || H.busy() || E.fear > .25 || !$('learn').hidden || $('coach').classList.contains('on') || $('say').classList.contains('on'), onOpen: () => { if (playing && !gone && !U.ui.open && $('end').hidden) openMenu(); } }); };
 const goHome = (e) => { e.preventDefault(); if (going && !gone) { Q?.save(); V.ended('exit'); } gone = true; location.href = U.HOME; };
 function enter(s) {
   going = true; company(); A.start(); applyOpt(); stopTitle(); shut('intro', 1.7); try { document.documentElement.requestFullscreen && E.small && document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => 0); } catch { /* stays in the page */ }
@@ -118,7 +118,7 @@ for (const [id, k] of [['vMusic', 'music'], ['vSfx', 'sfx'], ['vSens', 'sens'], 
 initCheck(); $('vGuide').onchange = (e) => { opt.guide = e.target.checked; applyOpt(); keepOpt(); };
 try { window.claude?.hot?.snapshot?.(() => playing ? Q.snapshot() : kept); } catch { /* not inside claude.ai */ }
 function wire() {
-  $('bTorch').onclick = Q.toggleTorch; $('bCandle').onclick = Q.toggleCandle; $('bAsk').onclick = Q.hint; $('act').onclick = Q.act; $('fDo').onclick = Q.focusDo; $('fAlt').onclick = Q.focusAlt; $('fBack').onclick = Q.unfocus; $('goal').onclick = Q.showWay; $('bTurn').onclick = Q.turnBack; $('learnNo').onclick = Learn.skip; Q.hold.learn = () => Learn.lesson.v; $('mFlee').onclick = Q.flee; Q.hold.exit = leaveGame; Q.hold.told = (how) => { V.ended(how); if (how === 'free' || how === 'gold') LV?.finished(); }; U.board.result = () => LV ? LV.result() : '';
+  $('bTorch').onclick = Q.toggleTorch; $('bCandle').onclick = Q.toggleCandle; $('bAsk').onclick = Q.hint; $('act').onclick = Q.act; $('fDo').onclick = Q.focusDo; $('fAlt').onclick = Q.focusAlt; $('fBack').onclick = Q.unfocus; $('goal').onclick = Q.showWay; $('bTurn').onclick = Q.turnBack; $('learnNo').onclick = Learn.skip; Q.hold.learn = () => Learn.lesson.v; $('mFlee').onclick = Q.flee; Q.hold.exit = leaveGame; Q.hold.told = (how) => { V.ended(how); if (how === 'free' || how === 'gold') LV?.finished(); }; U.board.result = () => LV ? LV.result() : ''; U.board.card = () => (CARD ??= makeCard({ id: 'gadapa', L: (te, en) => lang === 'te' ? te : en, live: { me: () => LV?.me(), place: () => LV?.place() }, data: () => ({ s: Math.floor(Q.S.time) }) })).block();
   Q.care.ask = () => { P.push = 0; P.path = null; P.keys = {}; turn = 0; stickOff(); Q.save(); check({ speak: () => tell('v_check', 500), on: () => { hushTale(); Q.carryOn(); $('view').focus({ preventScroll: true }); }, stop: () => leaveGame(true) }); };
   if (/[?&#]dev/.test(location.href)) window.__g = { ...Q.debug, Q, U, E, W, A, P, get G() { return H.G; }, get M() { return H.M; }, get angel() { return Q.debug.angel; }, step, pause: (v) => { paused = v; }, busy: H.busy, begin: () => { A.start(); $('intro').hidden = true; Q.begin(); play(); } };
 }
